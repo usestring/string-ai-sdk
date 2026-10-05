@@ -1,0 +1,75 @@
+{
+  "name": "@usestring/ai-sdk",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "String Web Access tools for the Vercel AI SDK. Search the web, fetch any URL or send it a request, and map a site's URLs — all returned as clean, LLM-ready Markdown.",
+  "type": "module",
+  "main": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:live": "npm run build && node --env-file-if-exists=.env scripts/live-check.mjs",
+    "typecheck:examples": "npm run build && tsc -p examples",
+    "example": "npm run build && node --env-file-if-exists=.env examples/generate-text.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "build"
+  ],
+  "keywords": [
+    "ai",
+    "ai-sdk",
+    "vercel",
+    "vercel-ai-sdk",
+    "tools",
+    "mcp",
+    "model-context-protocol",
+    "string-ai",
+    "web-access",
+    "web-scraping",
+    "web-search",
+    "markdown",
+    "crawler",
+    "data-extraction",
+    "llm",
+    "ai-agents"
+  ],
+  "author": "Relativity Labs Inc.",
+  "license": "MIT",
+  "homepage": "https://usestring.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usestring/string-ai-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/usestring/string-ai-sdk/issues"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "^2.0.66"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.0",
+    "zod": "^3.25.76 || ^4.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "ai": "^7.0.127",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0",
+    "zod": "^4.1.8"
+  }
+}
