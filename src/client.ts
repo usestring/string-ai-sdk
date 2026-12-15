@@ -1,5 +1,7 @@
 import { createMCPClient, type MCPClient } from '@ai-sdk/mcp';
 
+import { VERSION } from './version.js';
+
 /** The hosted String Web Access MCP server. */
 export const STRING_MCP_URL = 'https://mcp.usestring.ai/v1/mcp';
 
@@ -42,6 +44,8 @@ function openClient(options: StringClientOptions, signal?: AbortSignal): Promise
       type: 'http',
       url,
       headers: {
+        // First, so a caller's own User-Agent in `headers` replaces it.
+        'User-Agent': `string-ai-sdk/${VERSION}`,
         ...headers,
         // Last, so a stray Authorization in `headers` cannot silently unauthenticate the client.
         Authorization: `Bearer ${resolveApiKey(apiKey)}`,

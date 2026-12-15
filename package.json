@@ -18,8 +18,10 @@
     "node": ">=22"
   },
   "scripts": {
+    "prebuild": "node scripts/write-version.mjs",
     "build": "tsc",
     "dev": "tsc --watch",
+    "pretest": "node scripts/write-version.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:live": "npm run build && node --env-file-if-exists=.env scripts/live-check.mjs",
