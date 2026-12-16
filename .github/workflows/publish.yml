@@ -1,0 +1,95 @@
+# Publishing is driven by the version in package.json: change it on main and this
+# ships that release to npm. Nothing else triggers a publish, so the number in the
+# repo is the number users get.
+#
+# npm authenticates this workflow through trusted publishing (OIDC), so there is no
+# token to store. npm can only trust a workflow for a package that already exists,
+# so the first version is published by hand; after that, add the trusted publisher
+# on npmjs.com (owner usestring, repository string-ai-sdk, workflow publish.yml,
+# no environment) and every later version ships from here.
+name: Publish
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      package-name: ${{ steps.check.outputs.name }}
+      package-version: ${{ steps.check.outputs.version }}
+      published: ${{ steps.check.outputs.new }}
+    permissions:
+      contents: read
+      id-token: write # OIDC, which is how npm authenticates this repo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # The path filter fires on any package.json edit, a dependency bump
+      # included, so decide here whether this version is actually new rather
+      # than letting npm fail the job over a republish.
+      - name: Is this version unpublished?
+        id: check
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          name="$(node -p 'require("./package.json").name')"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm; nothing to publish"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.new == 'true'
+        run: npm ci
+      - if: steps.check.outputs.new == 'true'
+        run: npm run build
+      - if: steps.check.outputs.new == 'true'
+        run: npm test
+
+      # The OIDC exchange needs npm 11.5.1 or later, newer than what Node 22
+      # bundles. Trusted publishing also attaches provenance on its own.
+      - name: Publish to npm
+        if: steps.check.outputs.new == 'true'
+        run: |
+          npm install -g npm@11
+          npm publish --access public
+
+  github-release:
+    needs: publish
+    if: ${{ needs.publish.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Record the published package version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_NAME: ${{ needs.publish.outputs.package-name }}
+          PACKAGE_VERSION: ${{ needs.publish.outputs.package-version }}
+        run: |
+          tag="v$PACKAGE_VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag already has a GitHub release"
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$PACKAGE_NAME $tag" --generate-notes
