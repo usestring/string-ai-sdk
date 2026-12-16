@@ -196,6 +196,9 @@ arguments the server accepts. It lists the tools and calls none of them.
 `npm run example` runs `examples/generate-text.ts`, the quick start above, end to end. It also needs
 `AI_GATEWAY_API_KEY`, and it makes real, billed tool calls.
 
+To release, change `version` in `package.json` on `main`. The Publish workflow then builds, tests and
+publishes that version to npm with a provenance statement, and records it as a GitHub release.
+
 ## Links
 
 - AI SDK guide: https://portal.usestring.ai/docs/guides/ai-sdk
