@@ -1,9 +1,14 @@
+import { readFileSync } from 'node:fs';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const createMCPClient = vi.hoisted(() => vi.fn());
 vi.mock('@ai-sdk/mcp', () => ({ createMCPClient }));
 
 const { STRING_MCP_URL, createStringMCPClient, withStringTools } = await import('./client.js');
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const userAgent = `string-ai-sdk/${version}`;
 
 function stubClient(tools: Record<string, unknown> = { web_access_search: {} }) {
   const client = {
@@ -27,7 +32,7 @@ afterEach(() => {
 });
 
 describe('createStringMCPClient', () => {
-  it('connects to the hosted server over streamable HTTP with a bearer token', async () => {
+  it('connects to the hosted server over streamable HTTP with a bearer token and a User-Agent naming the package version', async () => {
     stubClient();
 
     await createStringMCPClient({ apiKey: 'explicit-key' });
@@ -37,7 +42,7 @@ describe('createStringMCPClient', () => {
       transport: {
         type: 'http',
         url: STRING_MCP_URL,
-        headers: { Authorization: 'Bearer explicit-key' },
+        headers: { 'User-Agent': userAgent, Authorization: 'Bearer explicit-key' },
       },
     });
     expect(STRING_MCP_URL).toBe('https://mcp.usestring.ai/v1/mcp');
@@ -84,7 +89,7 @@ describe('createStringMCPClient', () => {
       transport: {
         type: 'http',
         url: 'http://localhost:3000/mcp',
-        headers: { Authorization: 'Bearer k', 'X-Trace': 'abc' },
+        headers: { 'User-Agent': userAgent, Authorization: 'Bearer k', 'X-Trace': 'abc' },
       },
     });
   });
