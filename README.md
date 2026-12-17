@@ -5,7 +5,7 @@ String Web Access tools for the [Vercel AI SDK](https://ai-sdk.dev).
 Search the web, fetch any URL or send it a request, and map a site's URLs — all returned as clean,
 LLM-ready Markdown.
 
-**[AI SDK guide →](https://portal.usestring.ai/docs/guides/ai-sdk)**
+**[Hosted MCP server docs →](https://docs.usestring.ai/mcp/remote)**
 
 ## Install
 
@@ -17,7 +17,8 @@ npm install @usestring/ai-sdk ai
 
 ## API key
 
-Get a key from your [String settings](https://portal.usestring.ai/settings) and set it:
+Sign up at [portal.usestring.ai](https://portal.usestring.ai/sign-up?utm_source=ai-sdk), create a
+key under [Settings](https://portal.usestring.ai/settings?utm_source=ai-sdk), and set it:
 
 ```bash
 export STRING_API_KEY=...
@@ -201,9 +202,10 @@ publishes that version to npm with a provenance statement, and records it as a G
 
 ## Links
 
-- AI SDK guide: https://portal.usestring.ai/docs/guides/ai-sdk
-- MCP server: https://portal.usestring.ai/docs/mcp/overview
-- REST API: https://portal.usestring.ai/docs/api-reference/overview
+- Hosted MCP server: https://docs.usestring.ai/mcp/remote
+- MCP overview: https://docs.usestring.ai/mcp/overview
+- REST API: https://docs.usestring.ai/api-reference/overview
+- Pricing: https://docs.usestring.ai/get-started/pricing
 
 ## License
 
