@@ -61,7 +61,7 @@
     "url": "https://github.com/usestring/string-ai-sdk/issues"
   },
   "dependencies": {
-    "@ai-sdk/mcp": "^2.0.66"
+    "@ai-sdk/mcp": "^2.0.122"
   },
   "peerDependencies": {
     "ai": "^7.0.0",
@@ -69,9 +69,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "ai": "^7.0.127",
+    "ai": "^7.1.23",
     "typescript": "^5.7.0",
-    "vitest": "^2.1.0",
-    "zod": "^4.1.8"
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
   }
 }
